@@ -8,7 +8,7 @@ Proyek: **MoneyManager - Aplikasi Pengelola Keuangan Cerdas & Terorganisir**
 ## 🌟 1. Rangkuman Fitur & Pencapaian Hari Ini
 
 ### 1.1 Splash Loading Screen & Sistem Autentikasi Akun
-- **Initial Loading Screen**: Tampilan *Splash Screen* animasi bercahaya dengan logo `MoneyManager` dan indikator memuat saat pertama kali aplikasi dibuka (`LoadingScreen.jsx`).
+- **Initial Loading Screen**: Tampilan *Splash Screen* animasi bercahaya dengan logo `MoneyManager`, indikator memuat, dan *Watermark* copyright halus di bagian bawah: **`© 2026 Arsy Sihabuddin Attar`** (`LoadingScreen.jsx`).
 - **Form Login & Registrasi**: Form modern dengan *glassmorphic design* (`AuthScreen.jsx`).
   - Registrasi membutuhkan: *Username*, *Email*, *Password*, *Pengulangan Password*, dan *Kode Referral / OTP*.
   - Login mendukung pencarian via *Username* maupun *Email*.
