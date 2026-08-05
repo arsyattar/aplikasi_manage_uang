@@ -1,4 +1,5 @@
 import React, { useState, useRef } from 'react';
+import ReactDOM from 'react-dom';
 import { User, Mail, Key, ShieldCheck, LogOut, X, Sparkles, Camera, Image, Check } from 'lucide-react';
 
 export default function ProfileModal({ isOpen, onClose, user, onLogout, userAvatar, onUpdateAvatar }) {
@@ -35,9 +36,24 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, userAvat
 
   const isCustomImage = userAvatar && userAvatar.startsWith('data:image');
 
-  return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/70 backdrop-blur-sm animate-fade-in">
-      <div className="w-full max-w-sm p-6 rounded-3xl bg-slate-900 border border-slate-800 text-slate-100 shadow-2xl space-y-5 max-h-[90vh] overflow-y-auto">
+  return ReactDOM.createPortal(
+    <div
+      style={{
+        position: 'fixed',
+        inset: 0,
+        zIndex: 9999,
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'center',
+        padding: '12px',
+        overflow: 'hidden',
+      }}
+    >
+      {/* Backdrop overlay dengan click handler untuk menutup modal */}
+      <div className="absolute inset-0 bg-black/70 backdrop-blur-sm animate-fade-in" onClick={onClose}></div>
+      
+      {/* Box modal presisi dead-center */}
+      <div className="relative z-10 w-full max-w-sm p-6 rounded-3xl bg-slate-900 border border-slate-800 text-slate-100 shadow-2xl space-y-5 max-h-[85vh] overflow-y-auto overscroll-contain animate-modal-bounce">
         
         {/* Header */}
         <div className="flex items-center justify-between border-b pb-3 border-slate-800">
@@ -45,6 +61,7 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, userAvat
             <User className="w-5 h-5 text-indigo-400" /> Profil Pengguna
           </h3>
           <button
+            type="button"
             onClick={onClose}
             className="p-1 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800 transition-colors"
           >
@@ -172,6 +189,7 @@ export default function ProfileModal({ isOpen, onClose, user, onLogout, userAvat
         </button>
 
       </div>
-    </div>
+    </div>,
+    document.body
   );
 }

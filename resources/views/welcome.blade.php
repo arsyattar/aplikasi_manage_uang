@@ -26,11 +26,14 @@
     <div id="root"></div>
 
     <script>
-        // Register Service Worker for PWA
+        // Register & Force Update Service Worker for PWA
         if ('serviceWorker' in navigator) {
             window.addEventListener('load', () => {
                 navigator.serviceWorker.register('/sw.js')
-                    .then(reg => console.log('PWA Service Worker registered:', reg.scope))
+                    .then(reg => {
+                        console.log('PWA Service Worker registered:', reg.scope);
+                        reg.update(); // Force check update
+                    })
                     .catch(err => console.log('Service Worker registration failed:', err));
             });
         }

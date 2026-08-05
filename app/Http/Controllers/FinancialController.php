@@ -150,4 +150,35 @@ class FinancialController extends Controller
 
         return response()->json(['success' => true, 'goal' => $goal]);
     }
+
+    /**
+     * Update Savings Goal (e.g. deposit progress)
+     */
+    public function updateGoal(Request $request, $id)
+    {
+        $goal = SavingsGoal::where('user_id', Auth::id())->where('id', $id)->firstOrFail();
+
+        if ($request->has('current')) {
+            $goal->current = $request->current;
+        }
+        if ($request->has('title')) {
+            $goal->title = $request->title;
+        }
+        if ($request->has('target')) {
+            $goal->target = $request->target;
+        }
+        $goal->save();
+
+        return response()->json(['success' => true, 'goal' => $goal]);
+    }
+
+    /**
+     * Delete Savings Goal
+     */
+    public function deleteGoal($id)
+    {
+        $goal = SavingsGoal::where('user_id', Auth::id())->where('id', $id)->firstOrFail();
+        $goal->delete();
+        return response()->json(['success' => true]);
+    }
 }

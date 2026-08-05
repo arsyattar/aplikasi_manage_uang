@@ -22,3 +22,5 @@ Route::delete('/api/wallets/{id}', [FinancialController::class, 'deleteWallet'])
 Route::post('/api/transactions', [FinancialController::class, 'storeTransaction']);
 Route::delete('/api/transactions/{id}', [FinancialController::class, 'deleteTransaction']);
 Route::post('/api/goals', [FinancialController::class, 'storeGoal']);
+Route::put('/api/goals/{id}', [FinancialController::class, 'updateGoal']);
+Route::delete('/api/goals/{id}', [FinancialController::class, 'deleteGoal']);

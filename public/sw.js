@@ -1,4 +1,4 @@
-const CACHE_NAME = 'moneymanager-v1';
+const CACHE_NAME = 'moneymanager-v2-' + Date.now();
 const urlsToCache = [
   '/',
   '/manifest.json'
@@ -19,6 +19,7 @@ self.addEventListener('activate', (event) => {
       return Promise.all(
         cacheNames.map((cache) => {
           if (cache !== CACHE_NAME) {
+            console.log('Clearing old PWA cache:', cache);
             return caches.delete(cache);
           }
         })
@@ -30,7 +31,12 @@ self.addEventListener('activate', (event) => {
 
 self.addEventListener('fetch', (event) => {
   if (event.request.method !== 'GET') return;
+  // Network first strategy so new updates are always downloaded instantly
   event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+    fetch(event.request)
+      .then((response) => {
+        return response;
+      })
+      .catch(() => caches.match(event.request))
   );
 });

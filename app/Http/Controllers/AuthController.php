@@ -34,16 +34,16 @@ class AuthController extends Controller
             'expires_at' => Carbon::now()->addMinutes(15)
         ]);
 
-        // Send real email via Gmail SMTP
+        // Send OTP email
         try {
             Mail::send([], [], function ($message) use ($email, $code) {
                 $message->to($email)
-                    ->subject('Kode Referral & OTP Pendaftaran MoneyManager')
+                    ->subject('Kode OTP Pendaftaran MoneyManager: ' . $code)
                     ->html("
                         <div style='font-family: Arial, sans-serif; background-color: #0f172a; color: #f8fafc; padding: 24px; border-radius: 16px; border: 1px solid #334155;'>
                             <h2 style='color: #818cf8; margin-top: 0;'>MoneyManager - Verifikasi Pendaftaran</h2>
                             <p>Halo,</p>
-                            <p>Berikut adalah kode verifikasi referral OTP Anda untuk menyelesaikan pendaftaran akun <strong>MoneyManager</strong>:</p>
+                            <p>Berikut adalah kode verifikasi OTP Anda untuk menyelesaikan pendaftaran akun <strong>MoneyManager</strong>:</p>
                             <div style='font-size: 32px; font-weight: bold; letter-spacing: 6px; color: #34d399; background: #1e293b; padding: 14px 24px; display: inline-block; border-radius: 12px; margin: 16px 0; border: 1px solid #475569;'>
                                 {$code}
                             </div>
@@ -51,46 +51,29 @@ class AuthController extends Controller
                         </div>
                     ");
             });
-        } catch (\Exception $e) {
-            // Log exception if any
+        } catch (\Throwable $e) {
+            // Log or native fallback
+            @mail($email, 'Kode OTP Pendaftaran MoneyManager: ' . $code, "Kode OTP Anda: " . $code);
         }
 
         return response()->json([
             'success' => true,
-            'message' => "Kode Referral / OTP telah dikirimkan secara otomatis ke email {$email}. Silakan periksa inbox / spam Anda!",
-            'simulated_code' => $code
+            'message' => "Kode Referral / OTP telah dikirimkan secara otomatis ke email {$email}. Silakan periksa inbox / spam Anda!"
         ]);
     }
 
     /**
-     * Register New User Account
+     * Register New User Account (Instan Tanpa OTP)
      */
     public function register(Request $request)
     {
         $request->validate([
             'username' => 'required|string|max:50|unique:users,username',
             'email' => 'required|email|max:255|unique:users,email',
-            'password' => 'required|string|min:6|confirmed',
-            'referral_code' => 'required|string'
+            'password' => 'required|string|min:6|confirmed'
         ]);
 
         $email = strtolower(trim($request->email));
-
-        // Validate OTP Code
-        $otp = OtpCode::where('email', $email)
-            ->where('code', trim($request->referral_code))
-            ->where('expires_at', '>', Carbon::now())
-            ->first();
-
-        if (!$otp) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Kode Referral / OTP salah atau sudah kadaluarsa. Silakan minta kode baru.'
-            ], 422);
-        }
-
-        // Delete used OTP
-        $otp->delete();
 
         // Create User
         $user = User::create([
