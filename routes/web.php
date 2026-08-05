@@ -18,9 +18,10 @@ Route::get('/api/user', [AuthController::class, 'currentUser']);
 // Financial Routes
 Route::get('/api/financial-data', [FinancialController::class, 'index']);
 Route::post('/api/wallets', [FinancialController::class, 'storeWallet']);
-Route::delete('/api/wallets/{id}', [FinancialController::class, 'deleteWallet']);
+Route::post('/api/wallets/{id}/delete', [FinancialController::class, 'deleteWallet']);
 Route::post('/api/transactions', [FinancialController::class, 'storeTransaction']);
-Route::delete('/api/transactions/{id}', [FinancialController::class, 'deleteTransaction']);
+Route::post('/api/transactions/{id}/delete', [FinancialController::class, 'deleteTransaction']);
 Route::post('/api/goals', [FinancialController::class, 'storeGoal']);
-Route::put('/api/goals/{id}', [FinancialController::class, 'updateGoal']);
-Route::delete('/api/goals/{id}', [FinancialController::class, 'deleteGoal']);
+Route::post('/api/goals/{id}/update', [FinancialController::class, 'updateGoal']);
+Route::post('/api/goals/{id}/delete', [FinancialController::class, 'deleteGoal']);
+

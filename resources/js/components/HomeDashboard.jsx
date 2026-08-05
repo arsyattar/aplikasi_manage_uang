@@ -912,13 +912,15 @@ export default function HomeDashboard() {
       type: 'info',
       confirmText: 'Ya, Setor Sekarang',
       onConfirm: async () => {
+        setIsDepositGoalModalOpen(false);
         setIsSavingData(true);
-        setSavingActionMessage('Menyetor Tabungan & Potong Saldo...');
+        setSavingActionMessage(`Menyetor Tabungan "${selectedGoal.title}"...`);
         try {
+          const startTime = Date.now();
           // 1. Update Goal Progress on API
           const newCurrent = Number(selectedGoal.current) + amount;
-          await fetch(`/api/goals/${selectedGoal.id}`, {
-            method: 'PUT',
+          await fetch(`/api/goals/${selectedGoal.id}/update`, {
+            method: 'POST',
             headers: {
               'Content-Type': 'application/json',
               'Accept': 'application/json',
@@ -946,6 +948,11 @@ export default function HomeDashboard() {
             })
           });
 
+          const elapsedTime = Date.now() - startTime;
+          if (elapsedTime < 700) {
+            await new Promise(resolve => setTimeout(resolve, 700 - elapsedTime));
+          }
+
           // 3. Refresh Data & Show Toast
           await fetchFinancialData();
           showSuccessToast(`Setoran ${formatRupiah(amount)} ke target "${selectedGoal.title}" Berhasil!`);
@@ -954,10 +961,8 @@ export default function HomeDashboard() {
           console.error(err);
         } finally {
           setIsSavingData(false);
+          setDepositAmount('');
         }
-
-        setDepositAmount('');
-        setIsDepositGoalModalOpen(false);
       }
     });
   };
@@ -970,14 +975,23 @@ export default function HomeDashboard() {
       confirmText: 'Ya, Hapus Target',
       onConfirm: async () => {
         setIsSavingData(true);
-        setSavingActionMessage('Menghapus Target Tabungan...');
+        setSavingActionMessage(`Menghapus Target "${goalTitle}"...`);
         try {
-          await fetch(`/api/goals/${goalId}`, {
-            method: 'DELETE',
+          const startTime = Date.now();
+          await fetch(`/api/goals/${goalId}/delete`, {
+            method: 'POST',
             headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
               'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-            }
+            },
+            body: JSON.stringify({})
           });
+          setGoals(prev => prev.filter(g => String(g.id) !== String(goalId)));
+          const elapsedTime = Date.now() - startTime;
+          if (elapsedTime < 700) {
+            await new Promise(resolve => setTimeout(resolve, 700 - elapsedTime));
+          }
           await fetchFinancialData();
           showSuccessToast(`Target "${goalTitle}" Berhasil Dihapus!`);
         } catch (err) {
@@ -1068,21 +1082,36 @@ export default function HomeDashboard() {
       message: `Apakah Anda yakin ingin membuat anggaran untuk "${newBudgetCategory}" dengan limit ${formatRupiah(limit)}?`,
       type: 'info',
       confirmText: 'Ya, Simpan Anggaran',
-      onConfirm: () => {
-        const colorOptions = ['bg-amber-500', 'bg-cyan-500', 'bg-emerald-500', 'bg-rose-500', 'bg-purple-500', 'bg-indigo-500'];
-        const randomColor = colorOptions[budgets.length % colorOptions.length];
+      onConfirm: async () => {
+        setIsSavingData(true);
+        setSavingActionMessage(`Menyimpan Anggaran "${newBudgetCategory}"...`);
+        try {
+          const startTime = Date.now();
+          const colorOptions = ['bg-amber-500', 'bg-cyan-500', 'bg-emerald-500', 'bg-rose-500', 'bg-purple-500', 'bg-indigo-500'];
+          const randomColor = colorOptions[budgets.length % colorOptions.length];
 
-        const newB = {
-          id: Date.now(),
-          category: newBudgetCategory,
-          limit: limit,
-          color: randomColor
-        };
+          const newB = {
+            id: Date.now(),
+            category: newBudgetCategory,
+            limit: limit,
+            color: randomColor
+          };
 
-        setBudgets([...budgets, newB]);
-        setNewBudgetLimit('');
-        setIsAddBudgetModalOpen(false);
-        showSuccessToast(`Anggaran "${newBudgetCategory}" Berhasil Disimpan!`);
+          setBudgets(prev => [...prev, newB]);
+
+          const elapsedTime = Date.now() - startTime;
+          if (elapsedTime < 700) {
+            await new Promise(resolve => setTimeout(resolve, 700 - elapsedTime));
+          }
+
+          showSuccessToast(`Anggaran "${newBudgetCategory}" Berhasil Disimpan!`);
+        } catch (err) {
+          console.error(err);
+        } finally {
+          setIsSavingData(false);
+          setNewBudgetLimit('');
+          setIsAddBudgetModalOpen(false);
+        }
       }
     });
   };
@@ -1273,7 +1302,10 @@ export default function HomeDashboard() {
       type: 'info',
       confirmText: 'Ya, Simpan Transaksi',
       onConfirm: async () => {
+        setIsSavingData(true);
+        setSavingActionMessage(`Menyimpan Transaksi ${txType === 'income' ? 'Pemasukan' : 'Pengeluaran'}...`);
         try {
+          const startTime = Date.now();
           const res = await fetch('/api/transactions', {
             method: 'POST',
             headers: {
@@ -1292,21 +1324,27 @@ export default function HomeDashboard() {
             })
           });
           const data = await res.json();
+
+          const elapsedTime = Date.now() - startTime;
+          if (elapsedTime < 700) {
+            await new Promise(resolve => setTimeout(resolve, 700 - elapsedTime));
+          }
+
           if (data.success) {
-            fetchFinancialData();
+            await fetchFinancialData();
             showSuccessToast(`Transaksi ${txType === 'income' ? 'Pemasukan' : 'Pengeluaran'} Berhasil Disimpan!`);
           } else {
             alert(data.message || 'Gagal menyimpan transaksi.');
           }
         } catch (err) {
           console.error(err);
+        } finally {
+          setIsSavingData(false);
+          setTxAmount('');
+          setTxNotes('');
+          setTxDate(getTodayDateString());
+          setIsModalOpen(false);
         }
-
-        // Reset Form & Close Modal
-        setTxAmount('');
-        setTxNotes('');
-        setTxDate(getTodayDateString());
-        setIsModalOpen(false);
       }
     });
   };
@@ -1433,11 +1471,14 @@ export default function HomeDashboard() {
         setSavingActionMessage(`Menghapus Dompet "${walletName}"...`);
         try {
           const startTime = Date.now();
-          await fetch(`/api/wallets/${walletId}`, {
-            method: 'DELETE',
+          await fetch(`/api/wallets/${walletId}/delete`, {
+            method: 'POST',
             headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
               'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-            }
+            },
+            body: JSON.stringify({})
           });
           const elapsedTime = Date.now() - startTime;
           if (elapsedTime < 700) {
@@ -1466,11 +1507,14 @@ export default function HomeDashboard() {
         setSavingActionMessage(`Menghapus Transaksi "${txTitle}"...`);
         try {
           const startTime = Date.now();
-          await fetch(`/api/transactions/${txId}`, {
-            method: 'DELETE',
+          await fetch(`/api/transactions/${txId}/delete`, {
+            method: 'POST',
             headers: {
+              'Content-Type': 'application/json',
+              'Accept': 'application/json',
               'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || ''
-            }
+            },
+            body: JSON.stringify({})
           });
           const elapsedTime = Date.now() - startTime;
           if (elapsedTime < 700) {
@@ -2022,11 +2066,14 @@ export default function HomeDashboard() {
                         </button>
                         <button
                           type="button"
-                          onClick={() => handleDeleteGoal(g.id, g.title)}
-                          className="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition-colors"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            handleDeleteGoal(g.id, g.title);
+                          }}
+                          className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 active:scale-95 transition-all cursor-pointer"
                           title="Hapus target ini"
                         >
-                          <Trash2 className="w-3.5 h-3.5" />
+                          <Trash2 className="w-4 h-4" />
                         </button>
                       </div>
                     </div>
@@ -3742,8 +3789,8 @@ export default function HomeDashboard() {
                           <span>Target Nominal: <strong className="text-slate-200">{formatRupiah(g.target)}</strong></span>
                         </div>
 
-                        {!isFinished && (
-                          <div className="flex items-center justify-end pt-2 border-t border-slate-800/60">
+                        <div className="flex items-center justify-between pt-2 border-t border-slate-800/60 mt-1">
+                          {!isFinished ? (
                             <button
                               type="button"
                               onClick={() => {
@@ -3755,8 +3802,24 @@ export default function HomeDashboard() {
                               <PiggyBank className="w-3.5 h-3.5" />
                               <span>Setor Tabungan</span>
                             </button>
-                          </div>
-                        )}
+                          ) : (
+                            <span className="text-xs text-emerald-400 font-bold flex items-center gap-1">
+                              🏆 Target 100% Selesai
+                            </span>
+                          )}
+
+                          <button
+                            type="button"
+                            onClick={(e) => {
+                              e.stopPropagation();
+                              handleDeleteGoal(g.id, g.title);
+                            }}
+                            className="p-2 rounded-xl text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 active:scale-95 transition-all cursor-pointer"
+                            title="Hapus target ini"
+                          >
+                            <Trash2 className="w-4 h-4" />
+                          </button>
+                        </div>
                       </div>
                     );
                   })
@@ -3810,19 +3873,24 @@ export default function HomeDashboard() {
         onSelectIcon={(iconId) => setNewWalletIcon(iconId)}
       />
 
-      {/* iOS Glassmorphism Action Processing Floating Overlay */}
+      {/* Action Processing Floating Pop-Up Overlay Presisi di Tengah Layar via ModalPortal */}
       {isSavingData && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-slate-950/70 backdrop-blur-md animate-fade-in">
-          <div className="px-6 py-4 rounded-3xl bg-slate-900/95 border border-white/20 shadow-2xl flex items-center gap-3.5 text-slate-100 max-w-sm">
-            <div className="w-10 h-10 rounded-2xl bg-indigo-600/30 border border-indigo-500/40 flex items-center justify-center text-indigo-400 shrink-0">
-              <Loader2 className="w-5 h-5 animate-spin" />
+        <ModalPortal>
+          <div className="absolute inset-0 bg-black/75 backdrop-blur-md animate-fade-in"></div>
+          <div className="relative z-10 w-full max-w-xs sm:max-w-sm p-6 rounded-3xl bg-slate-900/95 border border-indigo-500/40 text-slate-100 shadow-2xl text-center space-y-3.5 animate-modal-bounce">
+            <div className="w-14 h-14 rounded-3xl bg-indigo-600/30 border border-indigo-500/40 text-indigo-400 flex items-center justify-center mx-auto shadow-lg shadow-indigo-950/50">
+              <Loader2 className="w-7 h-7 animate-spin stroke-[2.5]" />
             </div>
-            <div>
-              <h4 className="text-xs font-extrabold text-white tracking-wide">{savingActionMessage}</h4>
-              <p className="text-[11px] text-indigo-300 font-medium">Memproses database & menyinkronkan saldo...</p>
+            <div className="space-y-1">
+              <h4 className="text-sm sm:text-base font-extrabold text-white tracking-wide">
+                {savingActionMessage || 'Memproses...'}
+              </h4>
+              <p className="text-xs text-indigo-300 font-medium leading-relaxed">
+                Memproses database & menyinkronkan saldo...
+              </p>
             </div>
           </div>
-        </div>
+        </ModalPortal>
       )}
 
       {/* Modal Riwayat Per Hari (Tanpa Batas Tanggal) */}
