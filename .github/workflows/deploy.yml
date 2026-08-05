@@ -13,15 +13,6 @@ jobs:
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
 
-      - name: 🐘 Setup PHP 8.3
-        uses: shivammathur/setup-php@v2
-        with:
-          php-version: '8.3'
-          extensions: mbstring, bcmath, pdo, pdo_mysql, openssl, tokenizer, xml, ctype, json
-
-      - name: 🎵 Install Composer Dependencies (vendor/)
-        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
-
       - name: 🟢 Setup Node.js 20.x
         uses: actions/setup-node@v4
         with:
@@ -32,7 +23,7 @@ jobs:
           npm install
           npm run build
 
-      - name: 📂 Sync ALL Files via FTP to Subdomain
+      - name: 📂 Sync Code & Build Assets via FTP to Subdomain
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
@@ -43,6 +34,9 @@ jobs:
             **/.git*
             **/.git*/**
             **/node_modules/**
+            **/vendor/**
             **/resources/js/**
             **/resources/css/**
             **/scratch/**
+            vendor.zip
+            aplikasi_manage_uang_clean.sql
