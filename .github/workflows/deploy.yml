@@ -13,17 +13,26 @@ jobs:
       - name: 🚚 Get latest code
         uses: actions/checkout@v4
 
-      - name: 🟢 Use Node.js 20.x
+      - name: 🐘 Setup PHP 8.2
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.2'
+          extensions: mbstring, bcmath, pdo, pdo_mysql, openssl, tokenizer, xml, ctype, json
+
+      - name: 🎵 Install Composer Dependencies (vendor/)
+        run: composer install --no-dev --optimize-autoloader --no-interaction --prefer-dist
+
+      - name: 🟢 Setup Node.js 20.x
         uses: actions/setup-node@v4
         with:
           node-version: '20.x'
 
-      - name: 🔨 Install Dependencies & Build Production Assets
+      - name: 🔨 Install Node.js Dependencies & Build Vite Assets (public/build/)
         run: |
           npm install
           npm run build
 
-      - name: 📂 Sync Files via FTP to Subdomain
+      - name: 📂 Sync ALL Files via FTP to Subdomain (incl. vendor & public/build)
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
