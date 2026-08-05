@@ -32,13 +32,13 @@ jobs:
           npm install
           npm run build
 
-      - name: 📂 Sync ALL Files via FTP to Subdomain (incl. vendor & public/build)
+      - name: 📂 Sync ALL Files via FTP to Subdomain
         uses: SamKirkland/FTP-Deploy-Action@v4.3.5
         with:
           server: ${{ secrets.FTP_SERVER }}
           username: ${{ secrets.FTP_USERNAME }}
           password: ${{ secrets.FTP_PASSWORD }}
-          server-dir: ./
+          server-dir: public_html/moneymanager.tokagehake.my.id/
           exclude: |
             **/.git*
             **/.git*/**
